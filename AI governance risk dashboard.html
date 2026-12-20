@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI governance risk dashboard</title>
+<meta name="claude:search" content="An interactive dashboard of an AI governance risk assessment for a fictional retailer, covering three AI systems, fifteen risks, seventeen controls and ten actions. Viewers switch tabs, filter the risk register, tap heat-map cells and charts, and follow links between risks, controls and actions. It looks like a newspaper data page with white ground, serif headlines, red accents and colour-coded rating badges. Also known as a GRC risk register dashboard or AI risk heat map.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#eef2f4);--muted:light-dark(#5a6268,#a3b1b9);--line:light-dark(#d9e1e5,#2a3a43);--panel:light-dark(#e3ecf0,#172630);--red:light-dark(#e3120b,#ff4d45);--slate:light-dark(#2e6f8e,#6fb3d3);--crit:light-dark(#9b1c1c,#e05252);--high:light-dark(#e8710a,#f4923a);--med:light-dark(#d9a400,#e9c13c);--low:light-dark(#2f8f4e,#4cbf74);--serif:"Source Serif 4",Georgia,serif;--sans:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);overflow-x:clip}
+h1,h2,h3{font-family:var(--serif);line-height:1.1;margin:0 0 .4em}
+h2{font-size:clamp(24px,3.4vw,32px)}h3{font-size:19px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,3vw,32px)}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
+button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--slate);outline-offset:2px}
+.badge{display:inline-block;padding:1px 8px;border-radius:4px;font-size:13px;font-weight:600;color:#fff;white-space:nowrap}.badge.Medium{color:#121212}
+.Critical{background:var(--crit)}.High{background:var(--high)}.Medium{background:var(--med)}.Low{background:var(--low)}
+.chip{border:1px solid var(--slate);color:var(--slate);background:none;border-radius:4px;padding:1px 7px;font-size:13px;font-weight:600;margin:2px 4px 2px 0;min-height:28px}
+.chip:hover{background:var(--slate);color:var(--bg)}
+.muted{color:var(--muted)}.small{font-size:13px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--muted)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+header{padding:28px 0 22px;border-bottom:1px solid var(--line)}
+.tab-flag{display:inline-block;background:var(--red);color:#fff;font-weight:700;font-size:14px;padding:4px 10px;margin-bottom:14px}
+header h1{font-size:clamp(30px,4.6vw,50px);line-height:1.05;max-width:22ch}
+header p{max-width:70ch;color:var(--muted);margin:.4em 0 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;margin-top:24px;border-top:3px solid var(--ink)}
+.kpi{padding:12px 14px 4px 0;border-right:1px solid var(--line)}.kpi:last-child{border-right:0}
+.kpi b{display:block;font:700 clamp(30px,4vw,42px)/1.05 var(--serif)}
+.kpi b em{font-style:normal;color:var(--red)}
+.kpi span{font-size:14px;color:var(--muted)}
+</style>
+<header>
+  <div class="wrap">
+    <div class="tab-flag">AI governance risk assessment</div>
+    <h1>Planned controls bring 14 of 15 AI risks within appetite; resume screening is the exception</h1>
+    <p id="sub">Northbeam Retail Group (fictional company). Three AI systems assessed against NIST AI RMF, ISO/IEC 42001 and ISO/IEC 27001. As of December 2026.</p>
+    <div class="kpis" id="kpis"></div>
+  </div>
+</header>
+
+<style>
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav a{flex:none;padding:12px 12px;min-height:44px;color:var(--muted);text-decoration:none;font-weight:600;font-size:15px;border-bottom:3px solid transparent}
+nav a[aria-current=page]{color:var(--ink);border-color:var(--red)}
+section.view{display:none;padding:28px 0 48px}section.view.on{display:block}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:24px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px}
+.panel{background:var(--panel);padding:18px 20px;border-radius:2px}
+.card{border-top:1px solid var(--ink);padding-top:12px}
+.chart{position:relative;height:300px}.chart.tall{height:520px}
+.lead{font:600 clamp(19px,2.2vw,23px)/1.35 var(--serif);max-width:60ch;margin:0 0 20px}
+.hint{font-size:13px;color:var(--muted);margin:6px 0 0}
+dl.kv{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr);gap:6px 14px;margin:0}dl.kv dt{color:var(--muted);font-size:14px}dl.kv dd{margin:0}
+@media(max-width:600px){dl.kv{grid-template-columns:1fr}dl.kv dd{margin-bottom:6px}}
+</style>
+<nav aria-label="Sections"><div class="wrap" id="tabs">
+  <a href="#overview">Overview</a><a href="#heatmap">Heat maps</a><a href="#risks">Risk register</a><a href="#systems">AI systems</a><a href="#controls">Controls</a><a href="#actions">Action plan</a><a href="#method">Method and sources</a>
+</div></nav>
+
+<main class="wrap">
+
+<section class="view" id="v-overview">
+  <p class="lead" id="summary"></p>
+  <div class="grid2">
+    <div>
+      <h3>Risks by rating, before and after controls</h3>
+      <div class="chart"><canvas id="c-rating"></canvas></div>
+      <p class="hint">Tap a bar to open the matching risks in the register.</p>
+    </div>
+    <div>
+      <h3>Score reduction by risk</h3>
+      <div class="chart"><canvas id="c-reduce"></canvas></div>
+      <p class="hint">Inherent score minus residual score. Tap a bar to see the risk.</p>
+    </div>
+  </div>
+  <h2 style="margin-top:36px">Scenario</h2>
+  <div class="grid3" id="scenario"></div>
+  <h2 style="margin-top:36px">Frameworks used</h2>
+  <div class="grid3" id="frameworks"></div>
+  <h2 style="margin-top:36px">Integrity checks</h2>
+  <div class="kpis" id="checks" style="margin-top:8px"></div>
+</section>
+
+<style>
+.hm{display:grid;grid-template-columns:auto repeat(5,minmax(0,1fr));gap:4px;align-items:stretch}
+.hm .ax{font-size:12px;color:var(--muted);display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.2;padding:2px}
+.hm button{aspect-ratio:1.25;border:0;border-radius:3px;font:700 clamp(16px,2.4vw,24px) var(--sans);color:#fff;opacity:.35;min-height:44px}
+.hm button.has{opacity:1}.hm button.Medium{color:#121212}
+.hm button.sel{outline:3px solid var(--ink);outline-offset:1px}
+.hmlist{margin-top:14px}
+.move{display:grid;grid-template-columns:4em minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+</style>
+<section class="view" id="v-heatmap">
+  <p class="lead">Before controls, 13 of 15 risks sit in the High or Critical zone. After planned controls, the cluster moves down to likelihood 1 to 3, with one risk (R-07) still above the appetite limit of 9.</p>
+  <div class="grid2">
+    <div><h3>Inherent (before controls)</h3><div class="hm" id="hm-i"></div></div>
+    <div><h3>Residual (after planned controls)</h3><div class="hm" id="hm-r"></div></div>
+  </div>
+  <p class="hint">Rows are likelihood (5 at top), columns are impact. Cell colour follows the rating band for likelihood × impact. Tap a cell to list its risks.</p>
+  <div class="panel hmlist" id="hm-out"><span class="muted">Tap any cell to see which risks it contains.</span></div>
+  <h2 style="margin-top:36px">How each risk moved</h2>
+  <div id="moves"></div>
+</section>
+
+<style>
+.filters{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px;align-items:end}
+.filters label{display:grid;gap:3px;font-size:13px;color:var(--muted);flex:1 1 150px}
+select,input[type=search]{font:16px var(--sans);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:3px;padding:9px 10px;min-height:44px;width:100%}
+.btn{border:1px solid var(--ink);background:none;border-radius:3px;padding:9px 14px;min-height:44px;font-weight:600}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:13px;color:var(--muted);font-weight:600;border-bottom:2px solid var(--ink);padding:8px 8px 6px}
+td{border-bottom:1px solid var(--line);padding:9px 8px;vertical-align:top}
+tr.row{cursor:pointer}tr.row:hover td{background:var(--panel)}
+.idcell{font-weight:700;white-space:nowrap}
+.count{font-size:14px;color:var(--muted);margin:0 0 8px}
+</style>
+<section class="view" id="v-risks">
+  <p class="lead" id="risklead"></p>
+  <div class="filters">
+    <label>Search<input type="search" id="f-q" placeholder="Risk, owner, framework"></label>
+    <label>AI system<select id="f-sys"></select></label>
+    <label>Category<select id="f-cat"></select></label>
+    <label>Inherent rating<select id="f-ir"></select></label>
+    <label>Residual rating<select id="f-rr"></select></label>
+    <button class="btn" id="f-clear" type="button">Clear filters</button>
+  </div>
+  <h3>Before → after score for each risk</h3>
+  <div class="chart tall" id="dumbwrap"><canvas id="c-dumb"></canvas></div>
+  <p class="hint">Each bar runs from residual score (left end) to inherent score (right end). The dashed line is the appetite limit. Tap a bar to open the risk.</p>
+  <p class="count" id="rcount" style="margin-top:24px"></p>
+  <table class="stack" id="rtable"><thead><tr><th>ID</th><th>Risk</th><th>AI system</th><th>Category</th><th>Inherent</th><th>Residual</th><th>Treatment</th><th>Owner</th></tr></thead><tbody></tbody></table>
+  <h2 style="margin-top:36px">Average score by category</h2>
+  <div class="chart"><canvas id="c-cat"></canvas></div>
+  <p class="hint">Tap a category to filter the register.</p>
+</section>
+
+<style>
+.sys h3{font-size:22px}.sys .tag{font-size:13px;font-weight:600;color:var(--muted)}
+.sysnums{display:flex;gap:18px;margin:10px 0 12px;flex-wrap:wrap}.sysnums b{font:700 28px/1 var(--serif);display:block}
+.sysnums span{font-size:13px;color:var(--muted)}
+</style>
+<section class="view" id="v-systems">
+  <p class="lead" id="syslead"></p>
+  <h3>Risk ratings per system, before and after controls</h3>
+  <div class="chart"><canvas id="c-sys"></canvas></div>
+  <p class="hint">“ALL” is cross-cutting risks that apply to every system. Tap a bar to open that system’s risks.</p>
+  <div class="grid3" id="syscards" style="margin-top:28px"></div>
+</section>
+
+<section class="view" id="v-controls">
+  <p class="lead" id="ctrllead"></p>
+  <div class="grid2">
+    <div><h3>Risks addressed by each control</h3><div class="chart tall"><canvas id="c-ctrl"></canvas></div><p class="hint">Bar colour shows status. Tap a bar to open the control.</p></div>
+    <div><h3>Control status</h3><div class="chart"><canvas id="c-cstat"></canvas></div><p class="hint">Tap a slice to filter the table.</p>
+      <h3 style="margin-top:24px">Control type</h3><div class="chart" style="height:220px"><canvas id="c-ctype"></canvas></div></div>
+  </div>
+  <div class="filters" style="margin-top:28px">
+    <label>Search<input type="search" id="c-q" placeholder="Control, framework, owner"></label>
+    <label>Status<select id="c-st"></select></label>
+    <label>Type<select id="c-ty"></select></label>
+    <button class="btn" id="c-clear" type="button">Clear filters</button>
+  </div>
+  <p class="count" id="ccount"></p>
+  <div class="scroll"><table class="stack" id="ctable"><thead><tr><th>ID</th><th>Control</th><th>Status</th><th>Type</th><th>NIST AI RMF</th><th>ISO/IEC 42001</th><th>ISO/IEC 27001</th><th>Risks</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<style>
+.tl{margin-top:10px}.tlrow{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.tltrack{position:relative;height:26px;background:var(--panel)}
+.tlbar{position:absolute;top:4px;height:18px;border-radius:2px}
+.tlbar.done{opacity:.4}
+.tlmark{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--red)}
+.tlscale{position:relative;height:20px;font-size:12px;color:var(--muted)}
+.tlscale span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.tlname{background:none;border:0;text-align:left;padding:0;min-height:44px;font-size:14px}
+.tlname b{display:block}
+@media(max-width:600px){.tlrow{grid-template-columns:1fr;gap:2px}.tlname{min-height:0}}
+</style>
+<section class="view" id="v-actions">
+  <p class="lead" id="actlead"></p>
+  <div class="grid2">
+    <div><h3>Status</h3><div class="chart" style="height:240px"><canvas id="c-astat"></canvas></div></div>
+    <div><h3>Priority</h3><div class="chart" style="height:240px"><canvas id="c-aprio"></canvas></div></div>
+  </div>
+  <h3 style="margin-top:28px">Timeline to due date</h3>
+  <p class="hint" style="margin-top:0">Bar runs from today to each due date; colour is priority. The red line is today.</p>
+  <div class="tl" id="timeline"></div>
+  <p class="count" id="acount" style="margin-top:28px"></p>
+  <table class="stack" id="atable"><thead><tr><th>ID</th><th>Action</th><th>Priority</th><th>Due</th><th>Status</th><th>Owner</th><th>Risks</th><th>Controls</th></tr></thead><tbody></tbody></table>
+</section>
+
+<style>
+.bands{display:flex;height:42px;border-radius:3px;overflow:hidden;margin:10px 0 4px}
+.bands div{display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:#fff}
+.bands .Medium{color:#121212}
+.bandscale{position:relative;height:18px;font-size:12px;color:var(--muted)}
+.steps{counter-reset:s;display:grid;gap:0}
+.step{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.step i{font:700 22px/44px var(--serif);font-style:normal;background:var(--ink);color:var(--bg);text-align:center;border-radius:50%;width:44px;height:44px}
+.src a{color:var(--slate);overflow-wrap:anywhere}
+</style>
+<section class="view" id="v-method">
+  <p class="lead">Each risk is scored as likelihood × impact on 1–5 scales, giving 1 to 25. Residual scores above the appetite limit need escalation.</p>
+  <h3>Rating bands</h3>
+  <div class="bands" id="bands"></div>
+  <div class="bandscale" id="bandscale"></div>
+  <div class="grid2" style="margin-top:24px" id="bandtext"></div>
+  <div class="grid2" style="margin-top:32px">
+    <div><h3>Likelihood scale (next 12 months)</h3><table class="stack" id="tl-l"><thead><tr><th>Score</th><th>Label</th><th>Description</th></tr></thead><tbody></tbody></table></div>
+    <div><h3>Impact scale</h3><table class="stack" id="tl-i"><thead><tr><th>Score</th><th>Label</th><th>Description</th></tr></thead><tbody></tbody></table></div>
+  </div>
+  <div class="grid2" style="margin-top:32px">
+    <div><h3>Treatment options</h3><dl class="kv" id="treat"></dl></div>
+    <div><h3>AI system tiering rule</h3><dl class="kv" id="tier"></dl></div>
+  </div>
+  <h2 style="margin-top:36px">Process followed</h2>
+  <div class="steps" id="steps"></div>
+  <h2 style="margin-top:36px">Sources</h2>
+  <p class="muted" id="srcnote"></p>
+  <table class="stack src" id="srcs"><thead><tr><th>Source</th><th>Used for</th><th>Where to find it</th><th>Checked</th></tr></thead><tbody></tbody></table>
+  <div class="grid2" style="margin-top:32px">
+    <div><h3>Limitations</h3><ul id="limits"></ul></div>
+    <div><h3>Important notes</h3><dl class="kv" id="notes"></dl></div>
+  </div>
+</section>
+</main>
+
+<style>
+#drawer{position:fixed;inset:0;z-index:20;display:none}
+#drawer.on{display:block}
+#drawer .shade{position:absolute;inset:0;background:rgba(0,0,0,.45)}
+#drawer .sheet{position:absolute;top:0;right:0;bottom:0;width:min(560px,100%);background:var(--bg);overflow-y:auto;padding:22px 22px 40px;box-shadow:-8px 0 30px rgba(0,0,0,.25)}
+#drawer .close{position:sticky;top:0;float:right;border:1px solid var(--line);background:var(--bg);border-radius:50%;width:44px;height:44px;font-size:22px;line-height:1}
+#drawer h2{font-size:26px;margin-top:8px}
+#drawer .sec{margin-top:16px}
+#drawer .sec h4{margin:0 0 4px;font-size:13px;color:var(--muted);font-weight:600}
+.scorebox{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;background:var(--panel);padding:14px;margin-top:12px;text-align:center}
+.scorebox b{font:700 34px/1 var(--serif);display:block}
+footer{border-top:1px solid var(--line);padding:18px 0 30px;font-size:13px;color:var(--muted)}
+</style>
+<div id="drawer" aria-hidden="true"><div class="shade" id="shade"></div><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dtitle"><button class="close" id="dclose" type="button" aria-label="Close">×</button><div id="dbody"></div></div></div>
+
+<footer><div class="wrap">Built from AI_Governance_Risk_Assessment.numbers. Company, systems, scores, owners and dates are fictional, as stated in the workbook. Framework mappings are indicative; this is not legal advice.</div></footer>
+
+<script type="application/json" id="data">{"title": "AI Governance Risk Assessment", "subtitle": "Northbeam Retail Group (fictional company)  |  Junior GRC portfolio project  |  December 2026", "overview": [["Situation", "Northbeam is rolling out three AI systems at once: a customer support chatbot, a resume screening tool and an employee GenAI assistant. Leadership asked GRC for a risk assessment before wider rollout. This workbook is that assessment: what could go wrong, how bad it could be, which controls reduce it, and what must be done next."], ["In scope", "The three AI systems in the AI Inventory, including their third-party vendors, the data they use and the people they affect."], ["Out of scope", "Building or testing the models, legal advice, and AI systems not yet on the inventory."], ["NIST AI RMF 1.0", "Voluntary US framework with four functions: GOVERN, MAP, MEASURE, MANAGE. Used to structure the process and to reference risks and controls. A draft update (SI RMF 2.0) was released on 9 Dec 2026; AI RMF 1.0 is the published version used here."], ["ISO/IEC 42001:2023", "Certifiable AI management system standard. Annex A has 38 controls in nine areas (A.2 to A.10); used for control mapping."], ["ISO/IEC 27001:2022", "Information security management standard; Annex A references show where AI controls reuse existing security controls."], ["OWASP Top 10 for LLM Applications", "Technical risk names for LLM systems, using the 2026 edition numbering (the 2025 edition numbered the same risks differently)."], ["EU AI Act", "Used for regulatory notes only: Art. 50 transparency applies from 2 Aug 2026; employment AI is an Annex III high-risk use case, with obligations moved to 2 Dec 2027 by the Digital Omnibus."], ["AI systems assessed", 3.0], ["Risks identified", 15.0], ["Critical + High before controls", 13.0], ["Critical + High after planned controls", 1.0], ["Residual risks above appetite", 1.0], ["Risks with no mapped control", 0.0], ["Controls not linked to any risk", 0.0], ["Actions not yet complete", 10.0], ["Summary (as of Dec 2026)", "Before controls, the highest-scoring risks are biased candidate ranking (R-07) and confidential data pasted into unapproved AI tools (R-11), both scoring 20. After the planned controls, 14 of 15 risks fall within appetite. Only R-07 stays above appetite, so go-live of the resume screening tool should wait for an independent bias audit (action A-02). This summary is written text; the figures above recalculate if scores change."], ["Dashboard", "Key figures, risks by rating before and after controls, risks by AI system, and heat maps."], ["AI Inventory", "The 3 AI systems assessed, with owners, data, vendors and regulatory notes."], ["Method", "Scoring scales, rating bands, risk appetite, treatment options and the process followed."], ["Risk Register", "15 risks with inherent and residual scores, treatment, owners and framework references."], ["Control Map", "17 controls mapped to NIST AI RMF, ISO/IEC 42001 and ISO/IEC 27001, with the evidence an auditor would request."], ["Action Plan", "10 actions with owners, due dates and a test for when each is done."], ["Sources", "Where framework facts were checked (19 Dec 2026), plus limitations."], ["Blue text, yellow fill", "Input: a number or choice you can change (scores, thresholds, appetite). Everything else calculates from these."], ["Black text", "Text or formula. Do not overwrite formulas (scores, ratings, counts, dashboard)."], ["Rating colours", "Critical (dark red), High (orange), Medium (yellow), Low (green). They update automatically when a score changes."], ["Fictional data", "Company, systems, scores, owners and dates are invented for this portfolio project. Scales and appetite are assumptions made for the project."], ["Mappings", "Framework mappings are indicative (NIST category level, ISO 42001 control-area level). Confirm exact wording in the licensed standards before relying on them."], ["Moving targets", "EU AI Act dates, the NIST update and OWASP editions are changing. Re-verify any date or ID before quoting it. This is not legal advice."]], "inventory": [{"ID": "AI-001", "AI system": "Customer support chatbot", "Business owner (role)": "Customer Support Director", "Purpose and users": "Answers order, delivery and returns questions on the website and app, can look up order status, and hands over to a human agent. Used by customers.", "Model / provider type": "Third-party large language model (LLM) accessed by API, with retrieval over help-centre articles and an order-lookup tool", "Data processed": "Customer names, order details, delivery addresses, chat transcripts", "People affected": "Customers (public)", "Third party?": "Yes", "Internal tier": "High", "Regulatory notes (indicative; verify before relying)": "Transparency: people must be told they are interacting with an AI system (EU AI Act Art. 50(1), applies from 2 Aug 2026); confirm Northbeam's role (provider or deployer). GDPR applies to EU customers' personal data.", "Lifecycle status": "Pilot (limited traffic)"}, {"ID": "AI-002", "AI system": "Resume screening and ranking tool", "Business owner (role)": "HR Director", "Purpose and users": "Scores and ranks incoming job applications to build interview shortlists for recruiters.", "Model / provider type": "Third-party SaaS recruiting tool with a vendor-trained ranking model", "Data processed": "CVs, application answers, work history (applicants' personal data)", "People affected": "Job applicants", "Third party?": "Yes", "Internal tier": "High", "Regulatory notes (indicative; verify before relying)": "Employment-related AI is an Annex III high-risk use case under the EU AI Act; after the Digital Omnibus, Annex III obligations apply from 2 Dec 2027 (verify). GDPR Art. 22 (automated decisions) may apply.", "Lifecycle status": "Planned (pre-go-live)"}, {"ID": "AI-003", "AI system": "Employee GenAI assistant", "Business owner (role)": "CTO", "Purpose and users": "Helps staff draft and summarise text, write code, and answer questions over internal documents (knowledge base).", "Model / provider type": "Enterprise-licensed third-party LLM, with retrieval over the internal document store", "Data processed": "Internal documents, source code, some customer data inside support tickets", "People affected": "Employees", "Third party?": "Yes", "Internal tier": "Medium", "Regulatory notes (indicative; verify before relying)": "Likely low regulatory classification under the EU AI Act for internal drafting use (confirm with Legal); main exposures are data protection, confidentiality and security.", "Lifecycle status": "In use (limited rollout)"}], "invnote": "Northbeam Retail Group is a fictional online retailer (about 1,200 staff; customers in the EU and the US). All details below are invented for this portfolio project.", "risks": [{"Risk ID": "R-01", "AI system": "AI-001 Support chatbot", "Risk": "Prompt injection against the support chatbot", "Description (cause, event, impact)": "Customers, or malicious text inside retrieved content, craft inputs that override the chatbot's instructions, so it ignores rules, reveals internal information or misuses its order-lookup tool, leading to data exposure, fraud and reputational damage.", "Category": "Security", "Inherent likelihood (1-5)": 4, "Inherent impact (1-5)": 4, "Inherent score": 16, "Inherent rating": "Critical", "Planned controls (IDs)": "C-05, C-06, C-07, C-14", "No. of controls": 4, "Residual likelihood (1-5)": 2, "Residual impact (1-5)": 4, "Residual score": 8, "Residual rating": "Medium", "Treatment": "Mitigate", "Appetite check": "Within appetite", "Risk owner (role)": "CISO", "NIST AI RMF (category)": "MEASURE 2; MANAGE 1", "ISO/IEC 42001 Annex A (control area)": "A.6 AI system life cycle", "Other references (OWASP LLM Top 10 2026, NIST AI 600-1, laws)": "OWASP LLM01:2026 Prompt Injection; LLM03:2026 Excessive Agency"}, {"Risk ID": "R-02", "AI system": "AI-001 Support chatbot", "Risk": "Personal data disclosed by the support chatbot", "Description (cause, event, impact)": "The chatbot returns another customer's order details, or personal data is stored in prompts and chat logs without redaction, leading to a privacy breach, regulatory action and loss of customer trust.", "Category": "Privacy", "Inherent likelihood (1-5)": 3, "Inherent impact (1-5)": 5, "Inherent score": 15, "Inherent rating": "Critical", "Planned controls (IDs)": "C-05, C-06, C-08, C-14", "No. of controls": 4, "Residual likelihood (1-5)": 2, "Residual impact (1-5)": 4, "Residual score": 8, "Residual rating": "Medium", "Treatment": "Mitigate", "Appetite check": "Within appetite", "Risk owner (role)": "Data Protection Officer", "NIST AI RMF (category)": "MEASURE 2; MANAGE 1", "ISO/IEC 42001 Annex A (control area)": "A.7 Data for AI systems; A.6 AI system life cycle", "Other references (OWASP LLM Top 10 2026, NIST AI 600-1, laws)": "OWASP LLM02:2026 Sensitive Information Disclosure; NIST AI 600-1 risk: Data Privacy"}, {"Risk ID": "R-03", "AI system": "AI-001 Support chatbot", "Risk": "Made-up (confabulated) policy answers", "Description (cause, event, impact)": "The chatbot states wrong refund, warranty or delivery terms with confidence and customers act on them, leading to disputes, refunds the company did not intend and consumer complaints.", "Category": "Reliability", "Inherent likelihood (1-5)": 4, "Inherent impact (1-5)": 3, "Inherent score": 12, "Inherent rating": "High", "Planned controls (IDs)": "C-07, C-11, C-13", "No. of controls": 3, "Residual likelihood (1-5)": 3, "Residual impact (1-5)": 2, "Residual score": 6, "Residual rating": "Medium", "Treatment": "Mitigate", "Appetite check": "Within appetite", "Risk owner (role)": "Customer Support Director", "NIST AI RMF (category)": "MEASURE 2; MANAGE 1", "ISO/IEC 42001 Annex A (control area)": "A.6 AI system life cycle; A.8 Information for interested parties of AI systems", "Other references (OWASP LLM Top 10 2026, NIST AI 600-1, laws)": "OWASP LLM07:2026 Misinformation; NIST AI 600-1 risk: Confabulation"}, {"Risk ID": "R-04", "AI system": "AI-001 Support chatbot", "Risk": "Customers not told they are talking to AI", "Description (cause, event, impact)": "The chat interface does not clearly disclose AI use or offer a route to a human, leading to non-compliance with transparency duties and customer complaints.", "Category": "Legal / regulatory", "Inherent likelihood (1-5)": 3, "Inherent impact (1-5)": 3, "Inherent score": 9, "Inherent rating": "Medium", "Planned controls (IDs)": "C-10, C-11, C-17", "No. of controls": 3, "Residual likelihood (1-5)": 1, "Residual impact (1-5)": 3, "Residual score": 3, "Residual rating": "Low", "Treatment": "Mitigate", "Appetite check": "Within appetite", "Risk owner (role)": "Legal Counsel", "NIST AI RMF (category)": "GOVERN 1; MAP 3", "ISO/IEC 42001 Annex A (control area)": "A.8 Information for interested parties of AI systems", "Other references (OWASP LLM Top 10 2026, NIST AI 600-1, laws)": "EU AI Act Art. 50(1) (applies from 2 Aug 2026)"}, {"Risk ID": "R-05", "AI system": "AI-001 Support chatbot", "Risk": "Runaway usage and cost", "Description (cause, event, impact)": "Bots, loops or very long inputs drive excessive model calls, leading to unexpected cost, slow service or an outage of the support channel.", "Category": "Operational", "Inherent likelihood (1-5)": 3, "Inherent impact (1-5)": 3, "Inherent score": 9, "Inherent rating": "Medium", "Planned controls (IDs)": "C-12, C-14", "No. of controls": 2, "Residual likelihood (1-5)": 2, "Residual impact (1-5)": 2, "Residual score": 4, "Residual rating": "Low", "Treatment": "Mitigate", "Appetite check": "Within appetite", "Risk owner (role)": "CTO", "NIST AI RMF (category)": "MEASURE 3; MANAGE 4", "ISO/IEC 42001 Annex A (control area)": "A.6 AI system life cycle", "Other references (OWASP LLM Top 10 2026, NIST AI 600-1, laws)": "OWASP LLM06:2026 Unbounded Consumption"}, {"Risk ID": "R-06", "AI system": "AI-001 Support chatbot", "Risk": "Dependence on a single LLM provider", "Description (cause, event, impact)": "The provider changes the model, terms, pricing or availability without notice, so chatbot behaviour drifts or stops, leading to service disruption, and company data may be used in ways that were not agreed.", "Category": "Third party", "Inherent likelihood (1-5)": 3, "Inherent impact (1-5)": 4, "Inherent score": 12, "Inherent rating": "High", "Planned controls (IDs)": "C-03, C-12, C-14", "No. of controls": 3, "Residual likelihood (1-5)": 2, "Residual impact (1-5)": 3, "Residual score": 6, "Residual rating": "Medium", "Treatment": "Transfer", "Appetite check": "Within appetite", "Risk owner (role)": "Procurement Lead", "NIST AI RMF (category)": "GOVERN 6; MAP 4; MANAGE 3", "ISO/IEC 42001 Annex A (control area)": "A.10 Third-party and customer relationships", "Other references (OWASP LLM Top 10 2026, NIST AI 600-1, laws)": "OWASP LLM04:2026 Supply Chain; NIST AI 600-1 risk: Value Chain and Component Integration"}, {"Risk ID": "R-07", "AI system": "AI-002 Resume screening", "Risk": "Biased candidate ranking", "Description (cause, event, impact)": "The ranking model learned from historical hiring data and favours or penalises groups (for example by gender, age or ethnicity), leading to discrimination claims, regulatory action and unfair outcomes for applicants.", "Category": "Fairness", "Inherent likelihood (1-5)": 4, "Inherent impact (1-5)": 5, "Inherent score": 20, "Inherent rating": "Critical", "Planned controls (IDs)": "C-04, C-09, C-10", "No. of controls": 3, "Residual likelihood (1-5)": 2, "Residual impact (1-5)": 5, "Residual score": 10, "Residual rating": "High", "Treatment": "Mitigate", "Appetite check": "Exceeds appetite", "Risk owner (role)": "HR Director", "NIST AI RMF (category)": "MAP 5; MEASURE 2; MANAGE 1", "ISO/IEC 42001 Annex A (control area)": "A.5 Assessing impacts of AI systems; A.7 Data for AI systems", "Other references (OWASP LLM Top 10 2026, NIST AI 600-1, laws)": "NIST AI 600-1 risk: Harmful Bias and Homogenization; EU AI Act Annex III (employment)"}, {"Risk ID": "R-08", "AI system": "AI-002 Resume screening", "Risk": "Applicants rejected without meaningful human review", "Description (cause, event, impact)": "Recruiters rely on the AI shortlist and rarely review rejected applications, and applicants get no explanation or way to contest, leading to unfair decisions and non-compliance with human-oversight and automated-decision rules.", "Category": "Legal / regulatory", "Inherent likelihood (1-5)": 4, "Inherent impact (1-5)": 4, "Inherent score": 16, "Inherent rating": "Critical", "Planned controls (IDs)": "C-04, C-10, C-11, C-17", "No. of controls": 4, "Residual likelihood (1-5)": 2, "Residual impact (1-5)": 4, "Residual score": 8, "Residual rating": "Medium", "Treatment": "Mitigate", "Appetite check": "Within appetite", "Risk owner (role)": "HR Director", "NIST AI RMF (category)": "GOVERN 2; MANAGE 2", "ISO/IEC 42001 Annex A (control area)": "A.9 Use of AI systems; A.5 Assessing impacts of AI systems", "Other references (OWASP LLM Top 10 2026, NIST AI 600-1, laws)": "EU AI Act Annex III (employment), human oversight; GDPR Art. 22; NIST AI 600-1 risk: Human-AI Configuration"}, {"Risk ID": "R-09", "AI system": "AI-002 Resume screening", "Risk": "Applicant data kept or used beyond its purpose", "Description (cause, event, impact)": "CVs are kept indefinitely or used by the vendor for other purposes such as model training, leading to breaches of data-minimisation and storage-limitation principles.", "Category": "Privacy", "Inherent likelihood (1-5)": 3, "Inherent impact (1-5)": 4, "Inherent score": 12, "Inherent rating": "High", "Planned controls (IDs)": "C-04, C-08, C-12", "No. of controls": 3, "Residual likelihood (1-5)": 2, "Residual impact (1-5)": 3, "Residual score": 6, "Residual rating": "Medium", "Treatment": "Mitigate", "Appetite check": "Within appetite", "Risk owner (role)": "Data Protection Officer", "NIST AI RMF (category)": "GOVERN 6; MEASURE 2", "ISO/IEC 42001 Annex A (control area)": "A.7 Data for AI systems; A.10 Third-party and customer relationships", "Other references (OWASP LLM Top 10 2026, NIST AI 600-1, laws)": "GDPR Art. 5 (data minimisation, storage limitation); NIST AI 600-1 risk: Data Privacy"}, {"Risk ID": "R-10", "AI system": "AI-002 Resume screening", "Risk": "Vendor cannot evidence how the model works", "Description (cause, event, impact)": "The HR vendor gives little information about training data, testing, bias results or model updates, so the company cannot show due diligence, leading to unmanaged risk and failed audits.", "Category": "Third party", "Inherent likelihood (1-5)": 4, "Inherent impact (1-5)": 3, "Inherent score": 12, "Inherent rating": "High", "Planned controls (IDs)": "C-04, C-12", "No. of controls": 2, "Residual likelihood (1-5)": 3, "Residual impact (1-5)": 3, "Residual score": 9, "Residual rating": "Medium", "Treatment": "Mitigate", "Appetite check": "Within appetite", "Risk owner (role)": "Procurement Lead", "NIST AI RMF (category)": "GOVERN 6; MAP 4", "ISO/IEC 42001 Annex A (control area)": "A.10 Third-party and customer relationships", "Other references (OWASP LLM Top 10 2026, NIST AI 600-1, laws)": "NIST AI 600-1 risk: Value Chain and Component Integration"}, {"Risk ID": "R-11", "AI system": "AI-003 Employee assistant", "Risk": "Confidential data pasted into unapproved AI tools (shadow AI)", "Description (cause, event, impact)": "Staff paste source code, customer data or strategy documents into free public AI tools, leading to leakage of confidential data and possible loss of intellectual property.", "Category": "Security", "Inherent likelihood (1-5)": 5, "Inherent impact (1-5)": 4, "Inherent score": 20, "Inherent rating": "Critical", "Planned controls (IDs)": "C-01, C-14, C-16", "No. of controls": 3, "Residual likelihood (1-5)": 3, "Residual impact (1-5)": 3, "Residual score": 9, "Residual rating": "Medium", "Treatment": "Mitigate", "Appetite check": "Within appetite", "Risk owner (role)": "CISO", "NIST AI RMF (category)": "GOVERN 2; GOVERN 4", "ISO/IEC 42001 Annex A (control area)": "A.9 Use of AI systems", "Other references (OWASP LLM Top 10 2026, NIST AI 600-1, laws)": "NIST AI 600-1 risks: Data Privacy, Information Security; ISO/IEC 27001 A.8.12 Data leakage prevention"}, {"Risk ID": "R-12", "AI system": "AI-003 Employee assistant", "Risk": "Over-reliance on AI output", "Description (cause, event, impact)": "Employees accept AI-generated answers or code without checking, leading to wrong decisions, vulnerable code in production and customer-facing errors.", "Category": "Reliability", "Inherent likelihood (1-5)": 4, "Inherent impact (1-5)": 3, "Inherent score": 12, "Inherent rating": "High", "Planned controls (IDs)": "C-07, C-13, C-16", "No. of controls": 3, "Residual likelihood (1-5)": 3, "Residual impact (1-5)": 2, "Residual score": 6, "Residual rating": "Medium", "Treatment": "Mitigate", "Appetite check": "Within appetite", "Risk owner (role)": "CTO", "NIST AI RMF (category)": "GOVERN 2; MEASURE 2", "ISO/IEC 42001 Annex A (control area)": "A.9 Use of AI systems", "Other references (OWASP LLM Top 10 2026, NIST AI 600-1, laws)": "NIST AI 600-1 risk: Human-AI Configuration; OWASP LLM07:2026 Misinformation; LLM10:2026 Improper Output Handling"}, {"Risk ID": "R-13", "AI system": "AI-003 Employee assistant", "Risk": "Assistant exposes documents users should not see", "Description (cause, event, impact)": "The assistant retrieves documents from the internal knowledge base without respecting each user's permissions, so staff see restricted HR, finance or customer files, leading to confidentiality breaches.", "Category": "Security", "Inherent likelihood (1-5)": 3, "Inherent impact (1-5)": 4, "Inherent score": 12, "Inherent rating": "High", "Planned controls (IDs)": "C-06, C-07, C-14", "No. of controls": 3, "Residual likelihood (1-5)": 2, "Residual impact (1-5)": 3, "Residual score": 6, "Residual rating": "Medium", "Treatment": "Mitigate", "Appetite check": "Within appetite", "Risk owner (role)": "CISO", "NIST AI RMF (category)": "MEASURE 2; MANAGE 1", "ISO/IEC 42001 Annex A (control area)": "A.6 AI system life cycle; A.7 Data for AI systems", "Other references (OWASP LLM Top 10 2026, NIST AI 600-1, laws)": "OWASP LLM09:2026 Vector and Embedding Weaknesses; LLM02:2026 Sensitive Information Disclosure"}, {"Risk ID": "R-14", "AI system": "ALL Cross-cutting", "Risk": "No AI governance structure", "Description (cause, event, impact)": "There is no approved AI policy, no named owners and no routine check of new AI use, so teams adopt AI tools without risk assessment, leading to unmanaged risk and inconsistent decisions.", "Category": "Governance", "Inherent likelihood (1-5)": 4, "Inherent impact (1-5)": 4, "Inherent score": 16, "Inherent rating": "Critical", "Planned controls (IDs)": "C-01, C-02, C-03, C-17", "No. of controls": 4, "Residual likelihood (1-5)": 2, "Residual impact (1-5)": 3, "Residual score": 6, "Residual rating": "Medium", "Treatment": "Mitigate", "Appetite check": "Within appetite", "Risk owner (role)": "Head of GRC", "NIST AI RMF (category)": "GOVERN 1; GOVERN 2", "ISO/IEC 42001 Annex A (control area)": "A.2 Policies related to AI; A.3 Internal organization", "Other references (OWASP LLM Top 10 2026, NIST AI 600-1, laws)": "ISO/IEC 42001 Clause 5 (Leadership); NIST AI RMF GOVERN function"}, {"Risk ID": "R-15", "AI system": "ALL Cross-cutting", "Risk": "No process to detect and handle AI incidents", "Description (cause, event, impact)": "Harmful outputs, data leaks or model failures are not detected or escalated through a defined route, leading to slow response, missed breach-notification deadlines and repeated incidents.", "Category": "Operational", "Inherent likelihood (1-5)": 3, "Inherent impact (1-5)": 4, "Inherent score": 12, "Inherent rating": "High", "Planned controls (IDs)": "C-02, C-14, C-15", "No. of controls": 3, "Residual likelihood (1-5)": 2, "Residual impact (1-5)": 3, "Residual score": 6, "Residual rating": "Medium", "Treatment": "Mitigate", "Appetite check": "Within appetite", "Risk owner (role)": "CISO", "NIST AI RMF (category)": "MANAGE 4", "ISO/IEC 42001 Annex A (control area)": "A.8 Information for interested parties of AI systems; A.6 AI system life cycle", "Other references (OWASP LLM Top 10 2026, NIST AI 600-1, laws)": "NIST AI 600-1 consideration: Incident Disclosure; GDPR Art. 33 (72-hour breach notification)"}], "risknote": "Inherent = before planned controls; Residual = after planned controls are in place. Blue cells are inputs (scores 1-5); everything else is a formula. Control IDs refer to the Control Map. Framework references are at NIST category / ISO 42001 control-area level.", "controls": [{"Control ID": "C-01", "Control": "AI governance policy and acceptable use", "What it does": "Leadership-approved policy stating principles, permitted and prohibited AI uses and approval rules for new AI; staff acknowledge it.", "Type": "Preventive", "Nature": "Administrative", "Owner (role)": "Head of GRC", "NIST AI RMF (category)": "GOVERN 1", "ISO/IEC 42001": "A.2 Policies related to AI", "ISO/IEC 27001:2022 Annex A": "A.5.1 Policies for information security", "Evidence an auditor would ask for": "Approved, version-controlled policy; staff acknowledgement records", "Status": "In progress", "No. of risks addressed": 2}, {"Control ID": "C-02", "Control": "AI governance roles and committee", "What it does": "A named AI risk owner for every AI system, a RACI chart, and a committee that approves AI use cases and reviews risk regularly.", "Type": "Preventive", "Nature": "Administrative", "Owner (role)": "Head of GRC", "NIST AI RMF (category)": "GOVERN 2", "ISO/IEC 42001": "A.3 Internal organization (and Clause 5 Leadership)", "ISO/IEC 27001:2022 Annex A": "A.5.2 Information security roles and responsibilities", "Evidence an auditor would ask for": "Committee charter; RACI; meeting minutes; owner named per AI system", "Status": "In progress", "No. of risks addressed": 2}, {"Control ID": "C-03", "Control": "AI system inventory and risk tiering", "What it does": "One register of every AI system (purpose, owner, vendor, data, users) with a risk tier set by the rule in Method.", "Type": "Preventive", "Nature": "Administrative", "Owner (role)": "Head of GRC", "NIST AI RMF (category)": "MAP 1; MAP 2", "ISO/IEC 42001": "A.4 Resources for AI systems", "ISO/IEC 27001:2022 Annex A": "A.5.9 Inventory of information and other associated assets", "Evidence an auditor would ask for": "Inventory export; tier decision per system; last review date", "Status": "Implemented", "No. of risks addressed": 2}, {"Control ID": "C-04", "Control": "AI impact and risk assessment before go-live", "What it does": "Documented assessment of risks and of impact on individuals and groups before launch and after any major change, signed off by the risk owner.", "Type": "Preventive", "Nature": "Administrative", "Owner (role)": "Head of GRC", "NIST AI RMF (category)": "MAP 5; MAP 1", "ISO/IEC 42001": "A.5 Assessing impacts of AI systems (and Clauses 6.1.4, 8.4)", "ISO/IEC 27001:2022 Annex A": "A.5.8 Information security in project management", "Evidence an auditor would ask for": "Completed assessment per system; sign-off record; reassessment log", "Status": "Planned", "No. of risks addressed": 4}, {"Control ID": "C-05", "Control": "Input and output guardrails", "What it does": "Technical filters that check what goes into and out of the model, keep untrusted content separate from instructions, and block disallowed output.", "Type": "Preventive", "Nature": "Technical", "Owner (role)": "CISO", "NIST AI RMF (category)": "MEASURE 2; MANAGE 1", "ISO/IEC 42001": "A.6 AI system life cycle", "ISO/IEC 27001:2022 Annex A": "A.8.28 Secure coding", "Evidence an auditor would ask for": "Guardrail configuration; filter rules; test results showing blocked attacks", "Status": "Planned", "No. of risks addressed": 2}, {"Control ID": "C-06", "Control": "Least privilege and human approval for AI actions", "What it does": "AI tools, connectors and service accounts get only the access they need; high-impact actions (refunds, data changes) need human approval.", "Type": "Preventive", "Nature": "Technical", "Owner (role)": "CISO", "NIST AI RMF (category)": "MANAGE 1; MEASURE 2", "ISO/IEC 42001": "A.6 AI system life cycle", "ISO/IEC 27001:2022 Annex A": "A.5.15 Access control; A.8.3 Information access restriction", "Evidence an auditor would ask for": "Access matrix for AI connectors and service accounts; approval workflow settings", "Status": "Planned", "No. of risks addressed": 3}, {"Control ID": "C-07", "Control": "Pre-deployment and adversarial testing", "What it does": "Structured testing before launch and after major changes, including red-teaming for prompt injection, data leakage and misuse.", "Type": "Detective", "Nature": "Technical", "Owner (role)": "CISO", "NIST AI RMF (category)": "MEASURE 1; MEASURE 2", "ISO/IEC 42001": "A.6 AI system life cycle", "ISO/IEC 27001:2022 Annex A": "A.8.29 Security testing in development and acceptance", "Evidence an auditor would ask for": "Test plan and report; red-team findings; remediation tickets closed", "Status": "Planned", "No. of risks addressed": 4}, {"Control ID": "C-08", "Control": "Data protection by design for AI", "What it does": "Data minimisation, PII redaction in prompts and logs, retention limits, and a data protection impact assessment (DPIA) before launch.", "Type": "Preventive", "Nature": "Technical", "Owner (role)": "Data Protection Officer", "NIST AI RMF (category)": "GOVERN 1; MEASURE 2", "ISO/IEC 42001": "A.7 Data for AI systems", "ISO/IEC 27001:2022 Annex A": "A.5.34 Privacy and protection of PII", "Evidence an auditor would ask for": "Data-flow map; redaction test results; retention schedule; DPIA record", "Status": "Planned", "No. of risks addressed": 2}, {"Control ID": "C-09", "Control": "Bias and fairness testing", "What it does": "Test outcomes by group before go-live, commission an independent audit for high-impact uses, and re-test on a schedule and after model updates.", "Type": "Detective", "Nature": "Technical", "Owner (role)": "HR Director", "NIST AI RMF (category)": "MEASURE 2; MEASURE 3", "ISO/IEC 42001": "A.6 AI system life cycle; A.7 Data for AI systems", "ISO/IEC 27001:2022 Annex A": "—", "Evidence an auditor would ask for": "Bias test report (selection rates by group); independent audit report; re-test schedule", "Status": "Planned", "No. of risks addressed": 1}, {"Control ID": "C-10", "Control": "Human oversight and appeal route", "What it does": "Trained people review AI outputs that affect individuals and can override them; applicants and customers can ask for a human review.", "Type": "Preventive", "Nature": "Administrative", "Owner (role)": "HR Director; Customer Support Director", "NIST AI RMF (category)": "GOVERN 2; MANAGE 2", "ISO/IEC 42001": "A.9 Use of AI systems", "ISO/IEC 27001:2022 Annex A": "—", "Evidence an auditor would ask for": "Human-review procedure; reviewer sample logs; appeal records with response times", "Status": "Planned", "No. of risks addressed": 3}, {"Control ID": "C-11", "Control": "User transparency and disclosure", "What it does": "Clear notice that users are dealing with AI, plain-language limits of the system, and a way to reach a human.", "Type": "Preventive", "Nature": "Administrative", "Owner (role)": "Customer Support Director", "NIST AI RMF (category)": "MAP 3; GOVERN 5", "ISO/IEC 42001": "A.8 Information for interested parties of AI systems", "ISO/IEC 27001:2022 Annex A": "—", "Evidence an auditor would ask for": "Screenshot of AI notice at first interaction; published limitations; handoff flow test", "Status": "In progress", "No. of risks addressed": 3}, {"Control ID": "C-12", "Control": "Third-party AI due diligence and contract terms", "What it does": "AI-specific vendor questionnaire; contract clauses on data use and training, change notice, audit rights, service levels and exit plan; periodic vendor review.", "Type": "Preventive", "Nature": "Administrative", "Owner (role)": "Procurement Lead", "NIST AI RMF (category)": "GOVERN 6; MAP 4; MANAGE 3", "ISO/IEC 42001": "A.10 Third-party and customer relationships", "ISO/IEC 27001:2022 Annex A": "A.5.19 Information security in supplier relationships; A.5.20 Addressing information security within supplier agreements; A.5.23 Information security for use of cloud services", "Evidence an auditor would ask for": "Completed questionnaire; signed contract clauses; exit plan; vendor review log", "Status": "Planned", "No. of risks addressed": 4}, {"Control ID": "C-13", "Control": "Output verification and grounding", "What it does": "Answers grounded in approved sources with citations where possible; human review for high-stakes answers; staff guidance on checking AI output.", "Type": "Preventive", "Nature": "Both", "Owner (role)": "CTO", "NIST AI RMF (category)": "MEASURE 2; MANAGE 1", "ISO/IEC 42001": "A.9 Use of AI systems", "ISO/IEC 27001:2022 Annex A": "—", "Evidence an auditor would ask for": "List of approved knowledge sources; grounding settings; review samples with error-rate tracking", "Status": "Planned", "No. of risks addressed": 2}, {"Control ID": "C-14", "Control": "Logging, monitoring and usage limits", "What it does": "Logs of AI activity, alerts for unusual use, rate limits and budget caps, and regular review of model behaviour for drift.", "Type": "Detective", "Nature": "Technical", "Owner (role)": "CTO", "NIST AI RMF (category)": "MEASURE 3; MANAGE 4", "ISO/IEC 42001": "A.6 AI system life cycle", "ISO/IEC 27001:2022 Annex A": "A.8.15 Logging; A.8.16 Monitoring activities; A.8.6 Capacity management", "Evidence an auditor would ask for": "Log samples; monitoring dashboard; rate-limit and budget alert settings; alert response records", "Status": "In progress", "No. of risks addressed": 7}, {"Control ID": "C-15", "Control": "AI incident response", "What it does": "Runbook for AI incidents (harmful output, data leak, model failure) with triage, escalation, regulator and customer notification steps, and lessons learned.", "Type": "Corrective", "Nature": "Administrative", "Owner (role)": "CISO", "NIST AI RMF (category)": "MANAGE 4", "ISO/IEC 42001": "A.8 Information for interested parties of AI systems", "ISO/IEC 27001:2022 Annex A": "A.5.24 Information security incident management planning and preparation; A.5.26 Response to information security incidents", "Evidence an auditor would ask for": "Approved runbook; tabletop exercise report; incident log with lessons learned", "Status": "Planned", "No. of risks addressed": 1}, {"Control ID": "C-16", "Control": "Approved AI tools, training and data-loss prevention", "What it does": "List of approved AI tools, staff training on safe use, and technical blocking or warnings for unapproved AI sites and sensitive data.", "Type": "Preventive", "Nature": "Both", "Owner (role)": "CISO", "NIST AI RMF (category)": "GOVERN 2; GOVERN 4", "ISO/IEC 42001": "A.9 Use of AI systems", "ISO/IEC 27001:2022 Annex A": "A.6.3 Information security awareness, education and training; A.8.12 Data leakage prevention", "Evidence an auditor would ask for": "Approved-tools list; training completion records; DLP and web-filter rules with block reports", "Status": "In progress", "No. of risks addressed": 2}, {"Control ID": "C-17", "Control": "Regulatory obligations register", "What it does": "Register of AI and data laws that apply (for example the EU AI Act and GDPR), with owners and a quarterly review for changes.", "Type": "Preventive", "Nature": "Administrative", "Owner (role)": "Legal Counsel", "NIST AI RMF (category)": "GOVERN 1", "ISO/IEC 42001": "Clause 4 Context of the organization", "ISO/IEC 27001:2022 Annex A": "A.5.31 Legal, statutory, regulatory and contractual requirements", "Evidence an auditor would ask for": "Obligations register; quarterly review minutes; Legal sign-off on applicability", "Status": "Planned", "No. of risks addressed": 3}], "ctrlnote": "Mapping is indicative and made at NIST category / ISO 42001 control-area level; confirm exact wording in the licensed standards. ISO/IEC 27001:2022 references are shown only where a direct match exists. '# risks addressed' counts how many risks list the control.", "actions": [{"Action ID": "A-01", "Action": "Approve the AI governance policy and acceptable use policy; name an AI risk owner for each system.", "Linked risks": "R-11, R-14", "Linked controls": "C-01, C-02", "Owner (role)": "Head of GRC", "Priority": "High", "Due date": "2027-01-31", "Status": "In progress", "Done when": "Policy approved by leadership and acknowledged by staff; owner named for each AI system."}, {"Action ID": "A-02", "Action": "Commission an independent bias audit of the resume-screening tool and make go-live conditional on the result.", "Linked risks": "R-07, R-08", "Linked controls": "C-04, C-09, C-10", "Owner (role)": "HR Director", "Priority": "Critical", "Due date": "2027-02-28", "Status": "Not started", "Done when": "Audit report accepted, findings closed, and the go-live decision recorded."}, {"Action ID": "A-03", "Action": "Run AI vendor due diligence and add AI-specific contract terms (data use, change notice, audit rights, exit) for the chatbot LLM provider and the HR vendor.", "Linked risks": "R-06, R-09, R-10", "Linked controls": "C-12", "Owner (role)": "Procurement Lead with Legal Counsel", "Priority": "High", "Due date": "2027-03-15", "Status": "Not started", "Done when": "Questionnaires scored, clauses signed and exit plans documented."}, {"Action ID": "A-04", "Action": "Red-team the support chatbot and the employee assistant (prompt injection, data extraction, tool misuse, access-control bypass) and fix findings.", "Linked risks": "R-01, R-02, R-13", "Linked controls": "C-05, C-06, C-07", "Owner (role)": "CISO", "Priority": "High", "Due date": "2027-02-15", "Status": "Not started", "Done when": "Report issued; critical and high findings fixed and retested."}, {"Action ID": "A-05", "Action": "Deploy PII redaction and retention limits for chatbot logs and candidate CVs.", "Linked risks": "R-02, R-09", "Linked controls": "C-08", "Owner (role)": "Data Protection Officer with CTO", "Priority": "High", "Due date": "2027-03-31", "Status": "Not started", "Done when": "Redaction tested, retention schedule enforced, DPIA signed off."}, {"Action ID": "A-06", "Action": "Publish the approved-AI-tools list, train staff, and add DLP rules for unapproved AI sites.", "Linked risks": "R-11, R-12", "Linked controls": "C-16", "Owner (role)": "CISO with HR", "Priority": "High", "Due date": "2027-02-28", "Status": "In progress", "Done when": "Training completion meets the agreed target (for example 95%); DLP rules live; block reports reviewed monthly."}, {"Action ID": "A-07", "Action": "Add an AI disclosure notice and one-click human handoff to the chatbot, and publish its limitations.", "Linked risks": "R-03, R-04", "Linked controls": "C-10, C-11, C-13", "Owner (role)": "Customer Support Director", "Priority": "Medium", "Due date": "2027-01-31", "Status": "In progress", "Done when": "Disclosure shown at first interaction; handoff tested; limitations page live."}, {"Action ID": "A-08", "Action": "Write the AI incident response runbook and test it in a tabletop exercise.", "Linked risks": "R-15", "Linked controls": "C-15", "Owner (role)": "CISO", "Priority": "Medium", "Due date": "2027-03-31", "Status": "Not started", "Done when": "Runbook approved; exercise report with follow-up actions."}, {"Action ID": "A-09", "Action": "Set rate limits, budget alerts and usage dashboards for all three AI systems.", "Linked risks": "R-05, R-06", "Linked controls": "C-14", "Owner (role)": "CTO", "Priority": "Medium", "Due date": "2027-02-28", "Status": "Not started", "Done when": "Alerts tested; weekly usage report sent to risk owners."}, {"Action ID": "A-10", "Action": "Create the regulatory obligations register (EU AI Act, data protection) and review it quarterly.", "Linked risks": "R-04, R-08, R-14", "Linked controls": "C-17", "Owner (role)": "Legal Counsel", "Priority": "Medium", "Due date": "2027-03-31", "Status": "Not started", "Done when": "Register approved; first quarterly review minuted."}], "actnote": "Owners, due dates and statuses are fictional assumptions for this project. Blue cells are inputs.", "method": [["Risk Assessment Method", null, null, null, null], ["Blue cells on a yellow fill are inputs: change them and every rating in the workbook recalculates. Scales, bands and appetite are illustrative assumptions made for this project (not taken from any standard); an employer would set its own.", null, null, null, null], ["1. Likelihood scale (chance of the risk happening in the next 12 months)", null, null, null, null], ["Score", "Label", "Description (illustrative)", null, null], [1, "Rare", "Not expected in the next 12 months (under about 5% chance).", null, null], [2, "Unlikely", "Could happen, but there is no sign that it will (about 5-20%).", null, null], [3, "Possible", "Might happen in the next 12 months (about 20-50%).", null, null], [4, "Likely", "Expected to happen at least once in the next 12 months (about 50-80%).", null, null], [5, "Almost certain", "Already happening, or very likely to happen (over about 80%).", null, null], ["2. Impact scale (how bad it is if the risk happens)", null, null, null, null], ["Score", "Label", "Description (illustrative)", null, null], [1, "Negligible", "Minor inconvenience; fixed in normal work; no outside attention; under $10k.", null, null], [2, "Minor", "Limited inconvenience to customers or staff; internal fix; $10k to $100k.", null, null], [3, "Moderate", "Noticeable harm to some customers, applicants or staff; a regulator may ask questions; $100k to $1M.", null, null], [4, "Major", "Significant harm to individuals; investigation or fines likely; media coverage; $1M to $10M.", null, null], [5, "Severe", "Serious harm to individuals or protected groups; major fines or litigation; lasting loss of trust; over $10M.", null, null], ["3. Rating bands (score = likelihood x impact, range 1 to 25)", null, null, null, null], ["Rating", "Minimum score", "Meaning and expected response", "Maximum score", null], ["Low", 1, "Accept or monitor; manage through routine processes.", 4, null], ["Medium", 5, "Treat where cost-effective; owner monitors. Within appetite.", 9, null], ["High", 10, "Treatment plan required; reported to the AI governance committee.", 14, null], ["Critical", 15, "Do not proceed without treatment; senior leadership decision required.", 25, null], ["4. Risk appetite", null, null, null, null], ["Appetite limit", 9, "Highest residual score accepted without escalation (9 = top of Medium). Residual risks above this limit need a funded treatment plan and a decision by the AI governance committee. Assumption set for this project.", null, null], ["5. Treatment options", null, null, null, null], ["Option", "Meaning", null, null, null], ["Mitigate", "Reduce likelihood or impact with controls.", null, null, null], ["Transfer", "Share the risk with another party (contract terms, service levels, insurance).", null, null, null], ["Avoid", "Stop, or do not start, the activity that creates the risk.", null, null, null], ["Accept", "Knowingly keep the risk because it is within appetite or treating it costs more than the benefit; owner signs off.", null, null, null], ["6. AI system tiering rule (internal)", null, null, null, null], ["Tier", "Rule", null, null, null], ["High", "Affects people's rights, jobs or access to services, or is customer-facing and processes personal data.", null, null, null], ["Medium", "Internal use that handles confidential or personal data but does not decide outcomes for individuals.", null, null, null], ["Low", "Internal use with no confidential or personal data.", null, null, null], ["7. Process followed (aligned to the NIST AI RMF functions; NIST says the functions are not a strict sequence)", null, null, null, null], ["Step", "What was done", null, "Where in this workbook", "NIST AI RMF function"], ["1", "Set the ground rules: policy, roles, risk method and risk appetite.", null, "Method; Control Map (C-01, C-02)", "GOVERN"], ["2", "Map the context: list each AI system with its purpose, data, vendor and the people affected.", null, "AI Inventory", "MAP"], ["3", "Measure the risks: score likelihood x impact before controls (inherent) and after controls (residual).", null, "Risk Register", "MEASURE"], ["4", "Manage: choose a treatment, map controls, assign actions and owners.", null, "Control Map; Action Plan", "MANAGE"], ["5", "Report and monitor: dashboard, and reassess on any major change and at least once a year (assumption).", null, "Dashboard", "GOVERN and MANAGE"]], "sources": [["Sources and verification notes"], ["Framework facts used in this workbook were checked on 19 December 2026. Paid standards (ISO) were not reproduced; mappings use titles and numbers only."], ["Source", "Used for", "Where to find it", "Checked"], ["NIST AI Risk Management Framework 1.0 (NIST AI 100-1), January 2023", "Four functions (GOVERN, MAP, MEASURE, MANAGE) and their categories; 19 categories and 72 subcategories in total", "https://nvlpubs.nist.gov/nistpubs/ai/nist.ai.100-1.pdf", "19 Dec 2026"], ["NIST AI RMF resource page", "Status of AI RMF 1.0 and related profiles", "https://www.nist.gov/itl/ai-risk-management-framework", "19 Dec 2026"], ["NIST AI 600-1, Generative AI Profile, July 2024", "Names of generative-AI risks (for example Confabulation, Data Privacy, Harmful Bias and Homogenization) and the four primary considerations (Governance, Content Provenance, Pre-deployment Testing, Incident Disclosure)", "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf", "19 Dec 2026"], ["NIST draft SI RMF 2.0 (SP 2400-101, initial public draft, 9 Dec 2026)", "Planned successor to AI RMF 1.0; still a draft, comments open until 8 Feb 2027; designed to be backward compatible with four functions. This workbook uses the published AI RMF 1.0.", "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.2400-101.ipd.pdf", "19 Dec 2026"], ["ISO/IEC 42001:2023, AI management system", "Annex A: 38 controls in nine areas, A.2 to A.10; Clauses 4 to 10; clauses 6.1.4 and 8.4 (AI system impact assessment)", "ISO catalogue (iso.org), paid standard. Titles and numbers only are used here.", "19 Dec 2026"], ["ISO/IEC 27001:2022, information security management", "Annex A control numbers and titles used in the Control Map", "ISO catalogue (iso.org), paid standard.", "19 Dec 2026"], ["OWASP Top 10 for LLM Applications, 2026 edition (released 4 Aug 2026)", "Risk names and 2026 numbering (LLM01:2026 to LLM10:2026). The 2025 edition used different numbers, so check the year when quoting IDs.", "https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/", "19 Dec 2026"], ["EU AI Act, Regulation (EU) 2024/1689, consolidated version of 27 July 2026", "Art. 50 transparency obligations (apply from 2 Aug 2026); Annex III employment use case as high-risk", "https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng", "19 Dec 2026"], ["Digital Omnibus on AI, Regulation (EU) 2026/1744", "Moved Annex III high-risk obligations to 2 Dec 2027 and Annex I product-embedded systems to 2 Aug 2028", "https://eur-lex.europa.eu/eli/reg/2026/1744/oj", "19 Dec 2026"], ["Cross-checks (secondary summaries)", "Annex A control-area names and counts, OWASP 2025-to-2026 renumbering, and EU AI Act dates were cross-checked against several independent summaries (law-firm notes and framework guides).", "Searches run 19 Dec 2026", "19 Dec 2026"], ["Limitations"], ["Company, system, score, owner and date details are fictional and illustrative."], ["Likelihood and impact scores are judgement-based; a real assessment would use workshops, incident data and owner input."], ["Framework mappings are indicative. Always confirm exact control wording in the licensed standard before using it in an audit."], ["Laws and frameworks are changing quickly (EU AI Act dates, NIST update, OWASP editions). Re-verify before relying on any date or ID. This is not legal advice."]]}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+{
+const D=JSON.parse(document.getElementById('data').textContent);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const RATINGS=['Critical','High','Medium','Low'];
+
+// ---- method parsing
+const M={L:[],I:[],B:[],T:[],Tier:[],P:[],app:9};let sec='';
+for(const r of D.method){const a=String(r[0]??'');
+  if(/^1\./.test(a))sec='L';else if(/^2\./.test(a))sec='I';else if(/^3\./.test(a))sec='B';else if(/^4\./.test(a))sec='A';else if(/^5\./.test(a))sec='T';else if(/^6\./.test(a))sec='Tier';else if(/^7\./.test(a))sec='P';
+  else if(['Score','Rating','Option','Tier','Step'].includes(a)&&sec!=='')continue;
+  else if(sec==='L'||sec==='I'){if(typeof r[0]==='number')M[sec].push(r)}
+  else if(sec==='B'){if(typeof r[1]==='number')M.B.push({name:r[0],min:r[1],max:r[3],text:r[2]})}
+  else if(sec==='A'){if(typeof r[1]==='number'){M.app=r[1];M.appText=r[2]}}
+  else if(sec==='T'||sec==='Tier'){if(r[1])M[sec].push([r[0],r[1]])}
+  else if(sec==='P'){if(typeof r[0]==='number')M.P.push(r)}
+}
+M.methodNote=D.method[1]?.[0];
+const band=s=>(M.B.find(b=>s>=b.min&&s<=b.max)||{}).name;
+const APP=M.app;
+
+// ---- normalise data
+const R=D.risks.map(r=>{const il=r['Inherent likelihood (1-5)'],ii=r['Inherent impact (1-5)'],rl=r['Residual likelihood (1-5)'],ri=r['Residual impact (1-5)'];const is=il*ii,rs=rl*ri;
+  return{id:r['Risk ID'],sys:r['AI system'],sysId:String(r['AI system']).split(' ')[0],name:r['Risk'],desc:r['Description (cause, event, impact)'],cat:r['Category'],il,ii,is,ir:band(is),rl,ri,rs,rr:band(rs),
+  ctrls:String(r['Planned controls (IDs)']||'').split(/,\s*/).filter(Boolean),treat:r['Treatment'],over:rs>APP,owner:r['Risk owner (role)'],nist:r['NIST AI RMF (category)'],iso:r['ISO/IEC 42001 Annex A (control area)'],other:r['Other references (OWASP LLM Top 10 2026, NIST AI 600-1, laws)']}});
+const C=D.controls.map(c=>({id:c['Control ID'],name:c['Control'],what:c['What it does'],type:c['Type'],nature:c['Nature'],owner:c['Owner (role)'],nist:c['NIST AI RMF (category)'],iso42:c['ISO/IEC 42001'],iso27:c['ISO/IEC 27001:2022 Annex A'],evidence:c['Evidence an auditor would ask for'],status:c['Status'],risks:R.filter(r=>r.ctrls.includes(c['Control ID'])).map(r=>r.id)}));
+const A=D.actions.map(a=>({id:a['Action ID'],what:a['Action'],risks:String(a['Linked risks']).split(/,\s*/),ctrls:String(a['Linked controls']).split(/,\s*/),owner:a['Owner (role)'],prio:a['Priority'],due:a['Due date'],status:a['Status'],done:a['Done when']}));
+const S=D.inventory.map(s=>({id:s['ID'],name:s['AI system'],owner:s['Business owner (role)'],purpose:s['Purpose and users'],model:s['Model / provider type'],data:s['Data processed'],people:s['People affected'],third:s['Third party?'],tier:s['Internal tier'],reg:s['Regulatory notes (indicative; verify before relying)'],status:s['Lifecycle status']}));
+const byId=Object.fromEntries([...R,...C,...A].map(x=>[x.id,x]));
+const OV=Object.fromEntries(D.overview);
+const cnt=(arr,f)=>arr.filter(f).length;
+
+// ---- chips
+const chip=id=>`<button class="chip" type="button" data-open="${esc(id)}">${esc(id)}</button>`;
+const chips=ids=>ids.filter(i=>byId[i]).map(chip).join('');
+const badge=(rating,score)=>`<span class="badge ${esc(rating)}">${score!=null?esc(score)+' · ':''}${esc(rating)}</span>`;
+
+// ---- header KPIs
+const ch0=cnt(R,r=>r.ir==='Critical'||r.ir==='High'),ch1=cnt(R,r=>r.rr==='Critical'||r.rr==='High'),within=cnt(R,r=>!r.over),open=cnt(A,a=>a.status!=='Complete'&&a.status!=='Done');
+$('kpis').innerHTML=[
+ [S.length,'AI systems assessed'],[R.length,'Risks identified'],
+ [`${ch0} <em>→ ${ch1}</em>`,'Critical + High risks, before → after controls'],
+ [`${within}/${R.length}`,`Residual risks within appetite (${Math.round(within/R.length*100)}%)`],
+ [open,`Actions not yet complete (of ${A.length})`]].map(([b,s])=>`<div class="kpi"><b>${b}</b><span>${esc(s)}</span></div>`).join('');
+
+// ---- overview text
+$('summary').textContent=OV['Summary (as of Dec 2026)'].replace(/ This summary is written text.*$/,'');
+$('scenario').innerHTML=['Situation','In scope','Out of scope'].map(k=>`<div class="card"><h3>${esc(k)}</h3><p>${esc(OV[k])}</p></div>`).join('');
+$('frameworks').innerHTML=['NIST AI RMF 1.0','ISO/IEC 42001:2023','ISO/IEC 27001:2022','OWASP Top 10 for LLM Applications','EU AI Act'].map(k=>`<div class="card"><h3>${esc(k)}</h3><p class="small">${esc(OV[k])}</p></div>`).join('');
+const noCtrl=cnt(R,r=>!r.ctrls.length),unlinked=cnt(C,c=>!c.risks.length);
+$('checks').innerHTML=[[noCtrl,'Risks with no mapped control'],[unlinked,'Controls not linked to any risk'],[cnt(R,r=>r.over),'Residual risks above appetite (limit '+APP+')']].map(([b,s])=>`<div class="kpi"><b>${b}</b><span>${esc(s)}</span></div>`).join('');
+
+// ---- theme-aware colours
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const rc=r=>css({Critical:'--crit',High:'--high',Medium:'--med',Low:'--low'}[r]);
+const charts={};
+const kill=()=>{for(const k in charts){charts[k].destroy();delete charts[k]}};
+function base(){Chart.defaults.font.family=css('--sans');Chart.defaults.color=css('--muted');Chart.defaults.borderColor=css('--line');Chart.defaults.plugins.legend.labels.boxWidth=12;Chart.defaults.maintainAspectRatio=false}
+const appLine={id:'appLine',afterDatasetsDraw(c){const x=c.scales.x;if(!c.options.plugins.appLine)return;const px=x.getPixelForValue(APP);const {top,bottom}=c.chartArea;const g=c.ctx;g.save();g.strokeStyle=css('--red');g.setLineDash([5,4]);g.lineWidth=2;g.beginPath();g.moveTo(px,top);g.lineTo(px,bottom);g.stroke();g.setLineDash([]);g.fillStyle=css('--red');g.font='600 12px '+css('--sans');g.fillText('Appetite '+APP,px+4,top+12);g.restore()}};
+
+// ---- filters (risk register)
+const F={q:'',sys:'',cat:'',ir:'',rr:''};
+const opts=(el,label,vals)=>{$(el).innerHTML=`<option value="">All ${label}</option>`+vals.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('')};
+opts('f-sys','systems',[...new Set(R.map(r=>r.sys))]);opts('f-cat','categories',[...new Set(R.map(r=>r.cat))].sort());opts('f-ir','ratings',RATINGS);opts('f-rr','ratings',RATINGS);
+const rFiltered=()=>R.filter(r=>(!F.sys||r.sys===F.sys)&&(!F.cat||r.cat===F.cat)&&(!F.ir||r.ir===F.ir)&&(!F.rr||r.rr===F.rr)&&(!F.q||[r.id,r.name,r.desc,r.owner,r.nist,r.iso,r.other,r.cat].join(' ').toLowerCase().includes(F.q.toLowerCase())));
+function setF(k,v){F[k]=v;const map={q:'f-q',sys:'f-sys',cat:'f-cat',ir:'f-ir',rr:'f-rr'};$(map[k]).value=v;drawRisks()}
+for(const [k,el] of [['sys','f-sys'],['cat','f-cat'],['ir','f-ir'],['rr','f-rr']])$(el).addEventListener('change',e=>{F[k]=e.target.value;drawRisks()});
+$('f-q').addEventListener('input',e=>{F.q=e.target.value;drawRisks()});
+$('f-clear').addEventListener('click',()=>{for(const k in F)F[k]='';for(const el of ['f-q','f-sys','f-cat','f-ir','f-rr'])$(el).value='';drawRisks()});
+function goRisks(patch){for(const k in F)F[k]='';for(const el of ['f-q','f-sys','f-cat','f-ir','f-rr'])$(el).value='';Object.entries(patch).forEach(([k,v])=>{F[k]=v;$({sys:'f-sys',cat:'f-cat',ir:'f-ir',rr:'f-rr'}[k]).value=v});location.hash='risks';drawRisks()}
+
+function drawRisks(){
+  const rows=rFiltered().sort((a,b)=>b.is-a.is||b.rs-a.rs);
+  $('rcount').textContent=`Showing ${rows.length} of ${R.length} risks`;
+  $('rtable').tBodies[0].innerHTML=rows.map(r=>`<tr class="row" data-open="${esc(r.id)}" tabindex="0"><td class="idcell">${esc(r.id)}</td><td>${esc(r.name)}</td><td>${esc(r.sys)}</td><td>${esc(r.cat)}</td><td>${badge(r.ir,r.is)}</td><td>${badge(r.rr,r.rs)}${r.over?' <span class="small" style="color:var(--red);font-weight:600">above appetite</span>':''}</td><td>${esc(r.treat)}</td><td>${esc(r.owner)}</td></tr>`).join('')||'<tr><td colspan="8" class="muted">No risks match these filters.</td></tr>';
+  if(!$('v-risks').classList.contains('on'))return;
+  $('dumbwrap').style.height=Math.max(160,rows.length*32+70)+'px';
+  charts.dumb?.destroy();
+  charts.dumb=new Chart($('c-dumb'),{type:'bar',data:{labels:rows.map(r=>r.id+'  '+(r.name.length>34?r.name.slice(0,33)+'…':r.name)),datasets:[{data:rows.map(r=>[r.rs,r.is]),backgroundColor:rows.map(r=>rc(r.ir)),borderRadius:3,barThickness:16}]},
+    options:{indexAxis:'y',plugins:{appLine:true,legend:{display:false},tooltip:{callbacks:{title:i=>rows[i[0].dataIndex].id+' '+rows[i[0].dataIndex].name,label:i=>{const r=rows[i.dataIndex];return[`Inherent ${r.is} (${r.ir}) = ${r.il}×${r.ii}`,`Residual ${r.rs} (${r.rr}) = ${r.rl}×${r.ri}`]}}}},
+    scales:{x:{min:0,max:25,ticks:{stepSize:5},title:{display:true,text:'Score (likelihood × impact)'}},y:{grid:{display:false},ticks:{color:css('--ink'),font:{size:12}}}},
+    onClick:(e,el)=>{if(el[0])openItem(rows[el[0].index].id)}},plugins:[appLine]});
+}
+const lead=$('risklead');lead.textContent=`Average inherent score is ${(R.reduce((s,r)=>s+r.is,0)/R.length).toFixed(1)}; after planned controls it falls to ${(R.reduce((s,r)=>s+r.rs,0)/R.length).toFixed(1)}. Filter, search, or tap any row for full detail.`;
+
+// ---- heat maps
+let hmSel=null;
+function heat(el,key){const L=key==='i'?'il':'rl',I=key==='i'?'ii':'ri';let h='';
+  for(let l=5;l>=1;l--){h+=`<div class="ax">${l}<br>${esc(M.L[l-1]?.[1]||'')}</div>`;for(let i=1;i<=5;i++){const n=cnt(R,r=>r[L]===l&&r[I]===i);const b=band(l*i);h+=`<button type="button" class="${b} ${n?'has':''}" data-hm="${key},${l},${i}" aria-label="${esc(b)} cell, likelihood ${l}, impact ${i}: ${n} risks">${n||''}</button>`}}
+  h+='<div></div>'+[1,2,3,4,5].map(i=>`<div class="ax">${i}<br>${esc(M.I[i-1]?.[1]||'')}</div>`).join('');$(el).innerHTML=h}
+heat('hm-i','i');heat('hm-r','r');
+document.addEventListener('click',e=>{const b=e.target.closest('[data-hm]');if(!b)return;const [k,l,i]=b.dataset.hm.split(',');const L=k==='i'?'il':'rl',I=k==='i'?'ii':'ri';
+  document.querySelectorAll('[data-hm].sel').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+  const list=R.filter(r=>r[L]==+l&&r[I]==+i);
+  $('hm-out').innerHTML=`<b>${k==='i'?'Inherent':'Residual'}: likelihood ${l} × impact ${i} = ${l*i} (${esc(band(l*i))})</b><div style="margin-top:8px">${list.length?list.map(r=>`<div>${chip(r.id)} ${esc(r.name)}</div>`).join(''):'<span class="muted">No risks in this cell.</span>'}</div>`});
+$('moves').innerHTML=[...R].sort((a,b)=>(b.is-b.rs)-(a.is-a.rs)).map(r=>`<div class="move">${chip(r.id)}<span>${esc(r.name)}<br><span class="small muted">L${r.il}×I${r.ii} → L${r.rl}×I${r.ri}</span></span><span>${badge(r.ir,r.is)} → ${badge(r.rr,r.rs)}</span></div>`).join('');
+
+// ---- systems
+const sysIds=[...new Set(R.map(r=>r.sysId))];
+$('syslead').textContent=`Resume screening (AI-002) carries the only residual risk above appetite. The support chatbot (AI-001) has the most risks, ${cnt(R,r=>r.sysId==='AI-001')}, but all fall within appetite after controls.`;
+$('syscards').innerHTML=S.map(s=>{const rs=R.filter(r=>r.sysId===s.id);return`<div class="card sys"><span class="tag">${esc(s.id)} · ${esc(s.status)}</span><h3>${esc(s.name)}</h3>
+ <div class="sysnums"><div><b>${rs.length}</b><span>risks</span></div><div><b>${cnt(rs,r=>r.ir==='Critical')}</b><span>critical before</span></div><div><b>${cnt(rs,r=>r.over)}</b><span>above appetite after</span></div><div><b>${esc(s.tier)}</b><span>internal tier</span></div></div>
+ <dl class="kv small"><dt>Owner</dt><dd>${esc(s.owner)}</dd><dt>Purpose and users</dt><dd>${esc(s.purpose)}</dd><dt>Model / provider</dt><dd>${esc(s.model)}</dd><dt>Data processed</dt><dd>${esc(s.data)}</dd><dt>People affected</dt><dd>${esc(s.people)}</dd><dt>Third party</dt><dd>${esc(s.third)}</dd><dt>Regulatory notes</dt><dd>${esc(s.reg)}</dd></dl>
+ <div style="margin-top:10px">${chips(rs.map(r=>r.id))}</div></div>`}).join('')+`<div class="card sys"><span class="tag">ALL · cross-cutting</span><h3>Applies to every system</h3><div class="sysnums"><div><b>${cnt(R,r=>r.sysId==='ALL')}</b><span>risks</span></div></div><div>${chips(R.filter(r=>r.sysId==='ALL').map(r=>r.id))}</div><p class="small muted">${esc(D.invnote)}</p></div>`;
+
+// ---- controls
+const CST=[...new Set(C.map(c=>c.status))],CTY=[...new Set(C.map(c=>c.type))];
+const stColor=s=>({Implemented:css('--low'),'In progress':css('--slate'),Planned:css('--muted')}[s]||css('--muted'));
+const top=[...C].sort((a,b)=>b.risks.length-a.risks.length)[0];
+$('ctrllead').textContent=`${cnt(C,c=>c.status==='Implemented')} of ${C.length} controls are implemented and ${cnt(C,c=>c.status==='In progress')} are in progress; the rest are planned. ${top.id} (${top.name}) does the most work, covering ${top.risks.length} risks.`;
+const CF={q:'',st:'',ty:''};
+opts('c-st','statuses',CST);opts('c-ty','types',CTY);
+function drawCtrlTable(){const rows=C.filter(c=>(!CF.st||c.status===CF.st)&&(!CF.ty||c.type===CF.ty)&&(!CF.q||Object.values(c).join(' ').toLowerCase().includes(CF.q.toLowerCase())));
+  $('ccount').textContent=`Showing ${rows.length} of ${C.length} controls`;
+  $('ctable').tBodies[0].innerHTML=rows.map(c=>`<tr class="row" data-open="${esc(c.id)}" tabindex="0"><td class="idcell">${esc(c.id)}</td><td>${esc(c.name)}</td><td><span style="color:${stColor(c.status)};font-weight:600">● ${esc(c.status)}</span></td><td>${esc(c.type)} · ${esc(c.nature)}</td><td>${esc(c.nist)}</td><td>${esc(c.iso42)}</td><td>${esc(c.iso27)}</td><td>${c.risks.length}</td></tr>`).join('')||'<tr><td colspan="8" class="muted">No controls match.</td></tr>'}
+$('c-q').addEventListener('input',e=>{CF.q=e.target.value;drawCtrlTable()});
+$('c-st').addEventListener('change',e=>{CF.st=e.target.value;drawCtrlTable()});
+$('c-ty').addEventListener('change',e=>{CF.ty=e.target.value;drawCtrlTable()});
+$('c-clear').addEventListener('click',()=>{CF.q=CF.st=CF.ty='';$('c-q').value=$('c-st').value=$('c-ty').value='';drawCtrlTable()});
+drawCtrlTable();
+
+// ---- actions
+const prColor=p=>({Critical:css('--crit'),High:css('--high'),Medium:css('--med'),Low:css('--low')}[p]);
+const today=new Date();today.setHours(0,0,0,0);
+const pd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const fmt=s=>pd(s).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
+const As=[...A].sort((a,b)=>a.due.localeCompare(b.due)||RATINGS.indexOf(a.prio)-RATINGS.indexOf(b.prio));
+const first=As[0];
+$('actlead').textContent=`${cnt(A,a=>a.status==='Not started')} of ${A.length} actions have not started and ${cnt(A,a=>a.status==='In progress')} are in progress. The first due dates fall on ${fmt(first.due)}; ${A.find(a=>a.prio==='Critical').id}, the bias audit that gates resume-screening go-live, is the only Critical-priority action.`;
+{const t0=new Date(Math.min(today,pd(As[0].due))),t1=pd(As[As.length-1].due);t0.setDate(1);const end=new Date(t1.getFullYear(),t1.getMonth()+1,1);const span=end-t0;const pos=d=>Math.max(0,Math.min(100,(d-t0)/span*100));
+  let scale='';for(let d=new Date(t0);d<=end;d.setMonth(d.getMonth()+1))scale+=`<span style="left:${pos(d)}%">${d.toLocaleDateString(undefined,{month:'short',year:'2-digit'})}</span>`;
+  $('timeline').innerHTML=`<div class="tlrow"><div></div><div class="tlscale">${scale}</div></div>`+As.map(a=>{const s=pos(today),e=pos(pd(a.due));return`<div class="tlrow"><button class="tlname" type="button" data-open="${esc(a.id)}"><b>${esc(a.id)} · ${esc(a.prio)}</b>${esc(a.what.length>60?a.what.slice(0,58)+'…':a.what)}</button><div class="tltrack" title="${esc(a.status)}, due ${esc(fmt(a.due))}"><div class="tlbar" style="left:${s}%;width:${Math.max(1,e-s)}%;background:${prColor(a.prio)}"></div><div class="tlmark" style="left:${s}%"></div></div></div>`}).join('')}
+$('acount').textContent=`All ${A.length} actions, by due date`;
+$('atable').tBodies[0].innerHTML=As.map(a=>`<tr class="row" data-open="${esc(a.id)}" tabindex="0"><td class="idcell">${esc(a.id)}</td><td>${esc(a.what)}</td><td>${badge(a.prio)}</td><td style="white-space:nowrap">${esc(fmt(a.due))}</td><td>${esc(a.status)}</td><td>${esc(a.owner)}</td><td>${chips(a.risks)}</td><td>${chips(a.ctrls)}</td></tr>`).join('');
+
+// ---- method
+$('bands').innerHTML=M.B.slice().sort((a,b)=>a.min-b.min).map(b=>`<div class="${esc(b.name)}" style="flex:${b.max-b.min+1}">${esc(b.name)}</div>`).join('');
+$('bandscale').innerHTML=M.B.map(b=>`<span style="position:absolute;left:${(b.min-1)/25*100}%">${b.min}</span>`).join('')+`<span style="position:absolute;right:0">25</span>`;
+$('bandtext').innerHTML=M.B.map(b=>`<div><span class="badge ${esc(b.name)}">${esc(b.name)} · ${b.min}–${b.max}</span> <span class="small">${esc(b.text)}</span></div>`).join('')+`<div><b>Appetite limit: ${APP}.</b> <span class="small">${esc(M.appText)}</span></div>`;
+for(const [el,k] of [['tl-l','L'],['tl-i','I']])$(el).tBodies[0].innerHTML=M[k].map(r=>`<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('');
+$('treat').innerHTML=M.T.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('');
+$('tier').innerHTML=M.Tier.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('');
+$('steps').innerHTML=M.P.map(p=>`<div class="step"><i>${esc(p[0])}</i><div><b>${esc(p[1])}</b><div class="small muted">${esc(p[3])} · NIST AI RMF: ${esc(p[4])}</div></div></div>`).join('');
+{const src=D.sources;$('srcnote').textContent=src[1]?.[0]||'';const hi=src.findIndex(r=>r[0]==='Source'),li=src.findIndex(r=>r[0]==='Limitations');
+ $('srcs').tBodies[0].innerHTML=src.slice(hi+1,li).map(r=>`<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td><td>${/^https?:\/\//.test(r[2])?`<a href="${esc(r[2])}" target="_blank" rel="noopener">${esc(r[2])}</a>`:esc(r[2])}</td><td style="white-space:nowrap">${esc(r[3])}</td></tr>`).join('');
+ $('limits').innerHTML=src.slice(li+1).map(r=>`<li>${esc(r[0])}</li>`).join('')}
+$('notes').innerHTML=['Fictional data','Mappings','Moving targets'].map(k=>`<dt>${esc(k)}</dt><dd>${esc(OV[k])}</dd>`).join('');
+
+// ---- drawer
+function sect(t,h){return h?`<div class="sec"><h4>${esc(t)}</h4><div>${h}</div></div>`:''}
+function openItem(id){const x=byId[id];if(!x)return;let h='';
+  if(id.startsWith('R-')){const acts=A.filter(a=>a.risks.includes(id));
+    h=`<span class="small muted">${esc(x.id)} · ${esc(x.sys)} · ${esc(x.cat)}</span><h2 id="dtitle">${esc(x.name)}</h2>
+    <div class="scorebox"><div><span class="small muted">Inherent</span><b>${x.is}</b>${badge(x.ir)}<div class="small muted">L${x.il} × I${x.ii}</div></div><div style="font-size:24px">→</div><div><span class="small muted">Residual</span><b>${x.rs}</b>${badge(x.rr)}<div class="small muted">L${x.rl} × I${x.ri}</div></div></div>
+    <p style="margin-top:10px;font-weight:600;color:${x.over?'var(--red)':'var(--low)'}">${x.over?'Exceeds appetite (limit '+APP+')':'Within appetite (limit '+APP+')'}</p>
+    ${sect('Description',esc(x.desc))}${sect('Treatment',esc(x.treat))}${sect('Risk owner',esc(x.owner))}
+    ${sect('Planned controls',x.ctrls.map(c=>`<div>${chip(c)} ${esc(byId[c]?.name)}</div>`).join(''))}
+    ${sect('Actions',acts.map(a=>`<div>${chip(a.id)} ${esc(a.what)}</div>`).join('')||'<span class="muted">None linked</span>')}
+    ${sect('NIST AI RMF',esc(x.nist))}${sect('ISO/IEC 42001 Annex A',esc(x.iso))}${sect('Other references',esc(x.other))}`}
+  else if(id.startsWith('C-')){const acts=A.filter(a=>a.ctrls.includes(id));
+    h=`<span class="small muted">${esc(x.id)} · ${esc(x.type)} · ${esc(x.nature)}</span><h2 id="dtitle">${esc(x.name)}</h2><p style="font-weight:600;color:${stColor(x.status)}">● ${esc(x.status)}</p>
+    ${sect('What it does',esc(x.what))}${sect('Owner',esc(x.owner))}
+    ${sect(`Risks addressed (${x.risks.length})`,x.risks.map(r=>`<div>${chip(r)} ${esc(byId[r].name)} ${badge(byId[r].ir,byId[r].is)}</div>`).join(''))}
+    ${sect('Actions',acts.map(a=>`<div>${chip(a.id)} ${esc(a.what)}</div>`).join('')||'<span class="muted">None linked</span>')}
+    ${sect('NIST AI RMF',esc(x.nist))}${sect('ISO/IEC 42001',esc(x.iso42))}${sect('ISO/IEC 27001:2022 Annex A',esc(x.iso27))}${sect('Evidence an auditor would ask for',esc(x.evidence))}`}
+  else{h=`<span class="small muted">${esc(x.id)} · ${esc(x.status)}</span><h2 id="dtitle">${esc(x.what)}</h2><p>${badge(x.prio)} <b>Due ${esc(fmt(x.due))}</b></p>
+    ${sect('Owner',esc(x.owner))}${sect('Done when',esc(x.done))}
+    ${sect('Linked risks',x.risks.map(r=>`<div>${chip(r)} ${esc(byId[r]?.name)}</div>`).join(''))}
+    ${sect('Linked controls',x.ctrls.map(c=>`<div>${chip(c)} ${esc(byId[c]?.name)}</div>`).join(''))}`}
+  $('dbody').innerHTML=h;$('drawer').classList.add('on');$('drawer').setAttribute('aria-hidden','false');$('dclose').focus();$('drawer').querySelector('.sheet').scrollTop=0}
+const closeD=()=>{$('drawer').classList.remove('on');$('drawer').setAttribute('aria-hidden','true')};
+$('dclose').addEventListener('click',closeD);$('shade').addEventListener('click',closeD);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeD();if(e.key==='Enter'){const t=e.target.closest('tr[data-open]');if(t)openItem(t.dataset.open)}});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-open]');if(t){e.preventDefault();openItem(t.dataset.open)}});
+
+// ---- charts per view
+const views={overview(){
+  charts.rating=new Chart($('c-rating'),{type:'bar',data:{labels:RATINGS,datasets:[{label:'Inherent (before)',data:RATINGS.map(x=>cnt(R,r=>r.ir===x)),backgroundColor:RATINGS.map(rc)},{label:'Residual (after)',data:RATINGS.map(x=>cnt(R,r=>r.rr===x)),backgroundColor:RATINGS.map(x=>rc(x)+'66'),borderColor:RATINGS.map(rc),borderWidth:2}]},
+    options:{plugins:{tooltip:{callbacks:{label:i=>`${i.dataset.label}: ${i.raw} risks`}}},scales:{y:{beginAtZero:true,ticks:{stepSize:2},title:{display:true,text:'Number of risks'}},x:{grid:{display:false}}},onClick:(e,el)=>{if(el[0])goRisks({[el[0].datasetIndex?'rr':'ir']:RATINGS[el[0].index]})}}});
+  const rs=[...R].sort((a,b)=>(b.is-b.rs)-(a.is-a.rs));
+  charts.reduce=new Chart($('c-reduce'),{type:'bar',data:{labels:rs.map(r=>r.id),datasets:[{label:'Score reduction',data:rs.map(r=>r.is-r.rs),backgroundColor:rs.map(r=>r.over?css('--red'):css('--slate'))}]},
+    options:{plugins:{legend:{display:false},tooltip:{callbacks:{title:i=>rs[i[0].dataIndex].id+' '+rs[i[0].dataIndex].name,label:i=>{const r=rs[i.dataIndex];return`${r.is} → ${r.rs} (−${r.is-r.rs})${r.over?', still above appetite':''}`}}}},scales:{y:{beginAtZero:true,title:{display:true,text:'Points removed'}},x:{grid:{display:false}}},onClick:(e,el)=>{if(el[0])openItem(rs[el[0].index].id)}}})},
+ risks(){drawRisks();
+  const cats=[...new Set(R.map(r=>r.cat))].sort();const avg=(k,c)=>{const xs=R.filter(r=>r.cat===c);return+(xs.reduce((s,r)=>s+r[k],0)/xs.length).toFixed(1)};
+  charts.cat=new Chart($('c-cat'),{type:'bar',data:{labels:cats,datasets:[{label:'Inherent',data:cats.map(c=>avg('is',c)),backgroundColor:css('--red')},{label:'Residual',data:cats.map(c=>avg('rs',c)),backgroundColor:css('--slate')}]},
+   options:{plugins:{tooltip:{callbacks:{afterBody:i=>`${cnt(R,r=>r.cat===cats[i[0].dataIndex])} risks`}}},scales:{y:{beginAtZero:true,max:25,title:{display:true,text:'Average score'}},x:{grid:{display:false}}},onClick:(e,el)=>{if(el[0]){setF('cat',cats[el[0].index]);window.scrollTo({top:$('v-risks').offsetTop-60,behavior:'smooth'})}}}})},
+ systems(){const labels=[],ds=RATINGS.map(x=>({label:x,data:[],backgroundColor:rc(x)}));const keys=[];
+  for(const s of sysIds){for(const k of ['before','after']){labels.push(`${s} ${k}`);keys.push(s);ds.forEach(d=>d.data.push(cnt(R,r=>r.sysId===s&&(k==='before'?r.ir:r.rr)===d.label)))}}
+  charts.sys=new Chart($('c-sys'),{type:'bar',data:{labels,datasets:ds},options:{scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,beginAtZero:true,ticks:{stepSize:1},title:{display:true,text:'Number of risks'}}},onClick:(e,el)=>{if(el[0])goRisks({sys:R.find(r=>r.sysId===keys[el[0].index]).sys})}}})},
+ controls(){const cs=[...C].sort((a,b)=>b.risks.length-a.risks.length);
+  charts.ctrl=new Chart($('c-ctrl'),{type:'bar',data:{labels:cs.map(c=>c.id+'  '+(c.name.length>30?c.name.slice(0,29)+'…':c.name)),datasets:[{data:cs.map(c=>c.risks.length),backgroundColor:cs.map(c=>stColor(c.status)),barThickness:16}]},
+   options:{indexAxis:'y',plugins:{legend:{display:false},tooltip:{callbacks:{title:i=>cs[i[0].dataIndex].id+' '+cs[i[0].dataIndex].name,label:i=>`${i.raw} risks · ${cs[i.dataIndex].status}`}}},scales:{x:{beginAtZero:true,ticks:{stepSize:1}},y:{grid:{display:false},ticks:{color:css('--ink'),font:{size:12}}}},onClick:(e,el)=>{if(el[0])openItem(cs[el[0].index].id)}}});
+  charts.cstat=new Chart($('c-cstat'),{type:'doughnut',data:{labels:CST,datasets:[{data:CST.map(s=>cnt(C,c=>c.status===s)),backgroundColor:CST.map(stColor),borderColor:css('--bg'),borderWidth:3}]},options:{cutout:'60%',plugins:{legend:{position:'right'}},onClick:(e,el)=>{if(el[0]){CF.st=CST[el[0].index];$('c-st').value=CF.st;drawCtrlTable();$('ctable').scrollIntoView({behavior:'smooth'})}}}});
+  charts.ctype=new Chart($('c-ctype'),{type:'bar',data:{labels:CTY,datasets:[{data:CTY.map(t=>cnt(C,c=>c.type===t)),backgroundColor:css('--slate')}]},options:{indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{beginAtZero:true,ticks:{stepSize:2}},y:{grid:{display:false}}},onClick:(e,el)=>{if(el[0]){CF.ty=CTY[el[0].index];$('c-ty').value=CF.ty;drawCtrlTable();$('ctable').scrollIntoView({behavior:'smooth'})}}}})},
+ actions(){const ST=[...new Set(A.map(a=>a.status))],PR=RATINGS.filter(p=>A.some(a=>a.prio===p));
+  charts.astat=new Chart($('c-astat'),{type:'doughnut',data:{labels:ST,datasets:[{data:ST.map(s=>cnt(A,a=>a.status===s)),backgroundColor:ST.map(s=>s==='In progress'?css('--slate'):s==='Not started'?css('--muted'):css('--low')),borderColor:css('--bg'),borderWidth:3}]},options:{cutout:'60%',plugins:{legend:{position:'right'}}}});
+  charts.aprio=new Chart($('c-aprio'),{type:'bar',data:{labels:PR,datasets:[{data:PR.map(p=>cnt(A,a=>a.prio===p)),backgroundColor:PR.map(prColor)}]},options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{stepSize:1},title:{display:true,text:'Actions'}},x:{grid:{display:false}}}}})},
+ heatmap(){},method(){}};
+const built=new Set();
+function show(){const v=(location.hash||'#overview').slice(1);const name=views[v]?v:'overview';
+  document.querySelectorAll('section.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+name));
+  document.querySelectorAll('#tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+name)||a.getAttribute('href')==='#'+name&&a.setAttribute('aria-current','page'));
+  document.querySelector(`#tabs a[href="#${name}"]`)?.scrollIntoView({block:'nearest',inline:'nearest'});
+  if(window.Chart&&!built.has(name)){built.add(name);views[name]()}else if(name==='risks')drawRisks()}
+function rebuild(){if(!window.Chart)return;kill();built.clear();base();show()}
+addEventListener('hashchange',()=>{show();window.scrollTo({top:Math.min(scrollY,$('tabs').parentElement.offsetTop)})});
+new MutationObserver(rebuild).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',rebuild);
+drawRisks();
+if(window.Chart){base();Chart.register(appLine)}show();
+
+addEventListener('claude:export',e=>{e.detail.setRows('#rtable',R.map(r=>({ID:r.id,Risk:r.name,'AI system':r.sys,Category:r.cat,Inherent:`${r.is} ${r.ir}`,Residual:`${r.rs} ${r.rr}`,Treatment:r.treat,Owner:r.owner})));
+  e.detail.setRows('#ctable',C.map(c=>({ID:c.id,Control:c.name,Status:c.status,Type:c.type,'NIST AI RMF':c.nist,'ISO/IEC 42001':c.iso42,'ISO/IEC 27001':c.iso27,Risks:c.risks.join(', ')})))});
+}
+</script>
+</body>
+</html>
